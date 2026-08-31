@@ -20,8 +20,22 @@ WORKDIR /app
 # public repo; build without it and add only the MCP SDK.
 COPY webapp/requirements.txt /app/webapp/requirements.txt
 RUN grep -v '^carson-telemetry' /app/webapp/requirements.txt > /tmp/req.txt && \
-    pip install --no-cache-dir -r /tmp/req.txt && \
-    pip install --no-cache-dir "mcp>=1.9.0"
+    # PIN THE MAJOR, and resolve it in ONE pip pass with the rest of the
+    # requirements. `mcp>=1.9.0` was unbounded until 2026-07-29, when a routine
+    # rebuild silently resolved to mcp 2.0.0 — which moved/removed
+    # `mcp.server.fastmcp.FastMCP`, the exact symbol src/methodex_mcp_http.py
+    # imports. The container crash-looped, printing "`mcp` package not installed
+    # in the MCP image" — misleading, because the package WAS installed, at a
+    # major version whose API this code does not speak. No source changed.
+    #
+    # Installing mcp in its OWN pip invocation is the second half of the defect:
+    # pip then resolves it blind to the already-installed fastapi 0.115.6 (which
+    # requires starlette<0.42.0) and pulls sse-starlette 3.4.6 -> starlette 1.3.1,
+    # leaving the image permanently `pip check`-dirty. One invocation makes pip
+    # backtrack sse-starlette to 3.0.3 and hold starlette at 0.41.3.
+    pip install --no-cache-dir -r /tmp/req.txt "mcp>=1.9.0,<2" && \
+    # Fail the BUILD on a broken dependency graph.
+    pip check
 
 # Canonical tool module + HTTP entrypoint + public-domain state.
 # methodex_mcp.py resolves its state dir relative to itself (../Technical/campaign/state).

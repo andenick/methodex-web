@@ -1,1 +1,1 @@
-VENDORED_FROM=arcanum-site-kit/v1 (kit v2.0.1) @ 2026-07-14T17:36:23Z - CDF revendor
+VENDORED_FROM=arcanum-site-kit/v1 @ 2026-08-05T11:33:45.8282515-04:00
