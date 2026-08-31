@@ -1,0 +1,5 @@
+# Methodex anu package — no runtime dependencies.
+# The validator (scripts/V01_validate.py) is Python stdlib only, and the
+# documented tools are importable from ../src/methodex_mcp.py with no
+# third-party packages. `pip install mcp` is optional and only needed to
+# SERVE the tools over MCP rather than import them.

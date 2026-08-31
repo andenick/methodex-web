@@ -1,0 +1,374 @@
+{
+  "schema_version": "1.0",
+  "project": "methodex",
+  "package": "Methodex tool surface — documentation package for the 13 MCP tools that serve the construction-and-revision history of economic statistics",
+  "generated_at": "2026-08-31",
+  "package_type": "documentation",
+  "construction_status": "DOCUMENTATION PACKAGE, NOT A DATA PIPELINE. Methodex is a methodology reference, not a data site: there are no fetch/construct data scripts because there is no time-series construction to reproduce. What this package documents is the site's actual artifact — the 13-tool MCP API (mcp.methodex.fyi) and the public-domain corpus it serves. Each registry entry below is one tool: what it covers, the corpus entities it reads, how it computes its answers, and public links to the governing methodology manuals. The corpus state shipped in this repo is a public-domain-only snapshot; the live deployment is refreshed more often than this repo, so counts drift (see dpr/D01). The authoritative live count is always the methodex_status tool itself.",
+  "corpus_snapshot_in_repo": {
+    "documents": 957,
+    "revision_events": 392,
+    "statistic_entities": 80,
+    "statistics_with_events": 59,
+    "measures": 14,
+    "statistics_with_vintage_source": 17,
+    "adversarially_verified_events": 15,
+    "events_with_vintage_link": 180,
+    "documents_in_edition_chains": 169,
+    "distinct_concepts": 900,
+    "document_publication_span": "1879-2026",
+    "event_effective_span": "1891-2028",
+    "license": "US-Gov public domain (17 U.S.C. §105)",
+    "note": "Counts as served by this repo's copy of Technical/campaign/state/ under METHODEX_PUBLIC_ONLY=1. The live deployment reported 954 documents / 591 events / 98 statistic entities / 84 served histories / 14 measures / 585 verified events as of 2026-08-13; the repo snapshot predates the adversarial-verification pass, which is why its verified count is lower."
+  },
+  "series": [
+    {
+      "series_id": "T01",
+      "tool_name": "resolve_statistic",
+      "title": "Resolve a free-text query to canonical statistic id(s)",
+      "description": "Maps everyday names ('cost of living index', 'GDP', 'payroll survey') to the canonical statistic_id namespace (e.g. US.BLS.CPI_U). Entry point for every other tool: all downstream tools key on statistic_id. Matching is bidirectional substring over the id, canonical name, and registered aliases.",
+      "signature": {"query": "str"},
+      "source": {
+        "name": "Methodex public-domain corpus — statistics entities",
+        "url": "https://methodex.fyi/explore",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "In-memory alias lookup over the shipped statistics.json (public-domain-filtered at load). No network access, no external resolver.",
+        "scripts": [],
+        "transformations": ["casefold", "alias_substring_match"]
+      },
+      "units": "JSON tool response (list of matches)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1879", "end": "2026"},
+      "artifact": "src/methodex_mcp.py (function resolve_statistic); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://methodex.fyi/explore"],
+      "dpr": "dpr/D04_tool_resolve_statistic_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic lookup over a static list; behavior fully specified by the shipped source."}
+    },
+    {
+      "series_id": "T02",
+      "tool_name": "get_methodology",
+      "title": "THE killer tool: what methodology governed a statistic as of a date",
+      "description": "For a statistic_id and an as_of date, returns the governing handbook/manual editions in force at that date (the three most recent manuals/handbooks published on or before it) plus every methodology revision event that had taken effect by then. Each event carries a citation to its governing document (md5 + page). This is the query nothing else answers: 'How was U.S. GDP measured in 1985, and what governed it then?'",
+      "signature": {"statistic_id": "str", "as_of_date": "str"},
+      "source": {
+        "name": "Methodex public-domain corpus — documents, revision events, statistics",
+        "url": "https://methodex.fyi/statistic/US.BLS.CPI_U",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Filters shipped documents.json to doc_type manual/handbook with publication year <= as_of year, sorts descending, keeps top 3; unions with get_revision_history(statistic_id, None, year). Statistic-to-document binding is via each document's statistic_ids list, plus a small title/producer heuristic fallback for three flagship statistics (CPI-U, real GDP, input-output).",
+        "scripts": [],
+        "transformations": ["year_parse", "doc_type_filter", "publication_year_filter", "top3_sort", "event_union"]
+      },
+      "units": "JSON tool response (governing documents + event list)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1879", "end": "2026"},
+      "artifact": "src/methodex_mcp.py (function get_methodology); served at https://mcp.methodex.fyi",
+      "methodology_links": [
+        "https://www.bea.gov/resources/methodologies/nipa-handbook",
+        "https://www.bls.gov/opub/hom/cpi/",
+        "https://www.bea.gov/resources/methodologies"
+      ],
+      "dpr": "dpr/D05_tool_get_methodology_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic; heuristic document binding is documented in the DPR and flagged as an MVP limitation."}
+    },
+    {
+      "series_id": "T03",
+      "tool_name": "get_revision_history",
+      "title": "Ordered methodology revision events for a statistic",
+      "description": "Every recorded methodology revision event for one statistic, oldest to newest, optionally bounded by from_year/to_year and optionally restricted to adversarially-verified events (verified_only=True). The backbone of the site's interactive revision timelines.",
+      "signature": {"statistic_id": "str", "from_year": "optional", "to_year": "optional", "verified_only": "bool=False"},
+      "source": {
+        "name": "Methodex public-domain corpus — revision events",
+        "url": "https://methodex.fyi/statistic/US.BLS.CPI_U",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Filters shipped revision_events.json by statistic_id and year window, attaches governing-document provenance views, sorts by (effective_year, type). Undated events are included only in unbounded queries.",
+        "scripts": [],
+        "transformations": ["year_parse", "window_filter", "verified_filter", "provenance_attach", "sort"]
+      },
+      "units": "JSON tool response (event list)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1891", "end": "2028"},
+      "artifact": "src/methodex_mcp.py (function get_revision_history); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://methodex.fyi/explore"],
+      "dpr": "dpr/D06_tool_get_revision_history_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic filter/sort over static events; verification flags are per-event in the data (see dpr/D03)."}
+    },
+    {
+      "series_id": "T04",
+      "tool_name": "diff_methodology",
+      "title": "What changed in a statistic's methodology between two dates",
+      "description": "Returns the revision events with date_a < effective <= date_b for one statistic — the delta view researchers want before running a break analysis ('what changed between 1985 and 2015?'). Supports verified_only=True to count only adversarially-verified changes.",
+      "signature": {"statistic_id": "str", "date_a": "str", "date_b": "str", "verified_only": "bool=False"},
+      "source": {
+        "name": "Methodex public-domain corpus — revision events",
+        "url": "https://methodex.fyi/statistic/US.BEA.GDP.REAL",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Half-open year-window filter over shipped revision_events.json (lower bound exclusive, upper bound inclusive), provenance attached, sorted by effective year.",
+        "scripts": [],
+        "transformations": ["year_parse", "half_open_window_filter", "verified_filter", "provenance_attach", "sort"]
+      },
+      "units": "JSON tool response (change list + count)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1891", "end": "2028"},
+      "artifact": "src/methodex_mcp.py (function diff_methodology); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://methodex.fyi/statistic/US.BEA.GDP.REAL"],
+      "dpr": "dpr/D07_tool_diff_methodology_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic; window semantics documented in the DPR."}
+    },
+    {
+      "series_id": "T05",
+      "tool_name": "search_methodology",
+      "title": "Exact keyword search over events and documents",
+      "description": "Keyword (substring) search across revision-event descriptions, concept ids, and document titles, optionally scoped to one statistic. Returns events and documents with provenance.",
+      "signature": {"query": "str", "statistic_id": "optional", "limit": "int=15"},
+      "source": {
+        "name": "Methodex public-domain corpus — revision events + documents",
+        "url": "https://methodex.fyi/explore",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Case-insensitive substring match over the shipped event and document fields. Complemented by semantic_search (T13) for meaning-based ranking.",
+        "scripts": [],
+        "transformations": ["casefold", "substring_match", "rank_by_recall_order", "limit"]
+      },
+      "units": "JSON tool response (scored-free result list)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1879", "end": "2026"},
+      "artifact": "src/methodex_mcp.py (function search_methodology); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://methodex.fyi/explore"],
+      "dpr": "dpr/D08_tool_search_methodology_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic substring search; no ranking model."}
+    },
+    {
+      "series_id": "T06",
+      "tool_name": "get_document",
+      "title": "Full methodology-document record and provenance by md5",
+      "description": "Retrieves one governing document record — title, producer, doc_type, edition, publication date, geography, and full provenance (source file, license) — keyed by its md5. The citation target every event points at.",
+      "signature": {"md5": "str"},
+      "source": {
+        "name": "Methodex public-domain corpus — documents",
+        "url": "https://methodex.fyi/docs",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Dict lookup by md5 over shipped documents.json, returning the provenance-carrying view.",
+        "scripts": [],
+        "transformations": ["dict_lookup", "provenance_view"]
+      },
+      "units": "JSON tool response (one document record)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1879", "end": "2026"},
+      "artifact": "src/methodex_mcp.py (function get_document); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://methodex.fyi/docs"],
+      "dpr": "dpr/D09_tool_get_document_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic key lookup."}
+    },
+    {
+      "series_id": "T07",
+      "tool_name": "get_concept_history",
+      "title": "Revision history of one measurement concept",
+      "description": "All revision events touching a concept (e.g. 'owners_equivalent_rent', 'hedonic'), matched against event concept_ids and description text, oldest to newest. Concept-level view across statistics — a definitional change usually ripples across many statistics that share the concept.",
+      "signature": {"concept": "str"},
+      "source": {
+        "name": "Methodex public-domain corpus — revision events (concept vocabulary)",
+        "url": "https://methodex.fyi/explore",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Case-insensitive substring match over the ~900-concept vocabulary carried on shipped events; provenance attached; sorted by effective year.",
+        "scripts": [],
+        "transformations": ["casefold", "concept_match", "provenance_attach", "sort"]
+      },
+      "units": "JSON tool response (event list)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1891", "end": "2028"},
+      "artifact": "src/methodex_mcp.py (function get_concept_history); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://www.bls.gov/opub/hom/cpi/"],
+      "dpr": "dpr/D10_tool_get_concept_history_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic; concept vocabulary size is corpus-snapshot dependent (900 concepts in this repo's snapshot)."}
+    },
+    {
+      "series_id": "T08",
+      "tool_name": "get_table_history",
+      "title": "How a published output table was defined over time",
+      "description": "For a published table id (e.g. BEA.NIPA.T1.1.5 = GDP), returns the table's line-item lineage across comprehensive revisions, each row linked to the revision event and governing document that changed it. Answers 'what did this table actually measure in 1995 vs 2015?'",
+      "signature": {"table_id": "str"},
+      "source": {
+        "name": "Methodex public-domain corpus — measures (published tables)",
+        "url": "https://methodex.fyi/data",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Normalizes the table id, looks it up in shipped measures.json, walks its line_item_history linking each change to the revision event and governing document; falls back to a did-you-mean candidate list of table ids.",
+        "scripts": [],
+        "transformations": ["id_normalize", "dict_lookup", "event_link", "did_you_mean"]
+      },
+      "units": "JSON tool response (line-item lineage)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1891", "end": "2028"},
+      "artifact": "src/methodex_mcp.py (function get_table_history); served at https://mcp.methodex.fyi",
+      "methodology_links": [
+        "https://www.bea.gov/resources/methodologies/nipa-handbook",
+        "https://apps.bea.gov/national/"
+      ],
+      "dpr": "dpr/D11_tool_get_table_history_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic; lineage coverage is only as deep as the measures corpus (14 NIPA tables in this repo's snapshot — see DPR)."}
+    },
+    {
+      "series_id": "T09",
+      "tool_name": "list_measures",
+      "title": "List published tables/measures, with filters",
+      "description": "Enumerates the published output tables in the corpus, optionally filtered by statistic_id or NIPA section, with per-table change counts. The index view over the measures corpus.",
+      "signature": {"statistic_id": "optional", "section": "optional"},
+      "source": {
+        "name": "Methodex public-domain corpus — measures",
+        "url": "https://methodex.fyi/data",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Filter over shipped measures.json; returns table_id, title, section, and line-item change count.",
+        "scripts": [],
+        "transformations": ["statistic_filter", "section_filter", "count"]
+      },
+      "units": "JSON tool response (measure list)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1891", "end": "2028"},
+      "artifact": "src/methodex_mcp.py (function list_measures); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://www.bea.gov/resources/methodologies/nipa-handbook"],
+      "dpr": "dpr/D12_tool_list_measures_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic enumeration."}
+    },
+    {
+      "series_id": "T10",
+      "tool_name": "get_vintage_data",
+      "title": "Cross-link methodology to the underlying data vintage (ALFRED/FRED)",
+      "description": "For a statistic and an as_of date, returns the FRED/ALFRED series pointer and an ALFRED real-time URL pinned to the vintage date — so you can see the DATA as it stood on that date, next to the METHODOLOGY that governed it (from get_methodology). Returns the pointer only; never fetches over the network.",
+      "signature": {"statistic_id": "str", "as_of_date": "optional"},
+      "source": {
+        "name": "Methodex statistic registry (data_vintage_source) + event vintage links; external ALFRED/FRED (St. Louis Fed)",
+        "url": "https://alfred.stlouisfed.org/",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (corpus); ALFRED/FRED terms apply to the external service"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Reads data_vintage_source (e.g. ALFRED:CPIAUCSL) from shipped statistics.json, falling back to event-level data_vintage_link; constructs the public ALFRED vintage URL and FRED series URL. 17 of 80 statistics in this repo's snapshot carry a vintage source; 180 events carry inline vintage links.",
+        "scripts": [],
+        "transformations": ["source_lookup", "vintage_date_parse", "url_construct"]
+      },
+      "units": "JSON tool response (series pointer + URLs)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1891", "end": "2028"},
+      "artifact": "src/methodex_mcp.py (function get_vintage_data); served at https://mcp.methodex.fyi",
+      "methodology_links": [
+        "https://alfred.stlouisfed.org/",
+        "https://fred.stlouisfed.org/"
+      ],
+      "dpr": "dpr/D13_tool_get_vintage_data_dpr.md",
+      "quality": {"status": "verified", "notes": "URL construction is deterministic; the tool deliberately performs no network fetch (offline-safe deploy)."}
+    },
+    {
+      "series_id": "T11",
+      "tool_name": "get_methodology_timeline",
+      "title": "Render a statistic's methodology history as markdown or Mermaid",
+      "description": "Renders one statistic's full revision-event history (oldest to newest, with citations and verification flags) as a markdown bullet timeline or a Mermaid timeline diagram — ready to drop into a paper, README, or site.",
+      "signature": {"statistic_id": "str", "fmt": "'markdown' | 'mermaid'"},
+      "source": {
+        "name": "Methodex public-domain corpus — revision events",
+        "url": "https://methodex.fyi/statistic/US.BLS.CPI_U",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Wraps get_revision_history and renders each event (year, type, description, citation, verified flag) into the requested format.",
+        "scripts": [],
+        "transformations": ["history_fetch", "template_render"]
+      },
+      "units": "JSON tool response (timeline text)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1891", "end": "2028"},
+      "artifact": "src/methodex_mcp.py (function get_methodology_timeline); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://methodex.fyi/statistic/US.BLS.CPI_U"],
+      "dpr": "dpr/D14_tool_get_methodology_timeline_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic renderer."}
+    },
+    {
+      "series_id": "T12",
+      "tool_name": "methodex_status",
+      "title": "Coverage and quality snapshot — whole graph or one data card",
+      "description": "Without arguments: corpus-wide counts (documents, events, statistics, measures, verified events, edition chains, public-only mode) — the live authority for every count this package cites. With a statistic_id: a per-statistic 'data card' (event count, documents, verification rate, year span, event types, vintage link).",
+      "signature": {"statistic_id": "optional"},
+      "source": {
+        "name": "Methodex public-domain corpus — all entities",
+        "url": "https://methodex.fyi/",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Aggregates over the in-memory (public-filtered) stores; reports PUBLIC_ONLY mode explicitly so callers know which posture they hit.",
+        "scripts": [],
+        "transformations": ["count", "groupby_family", "span"]
+      },
+      "units": "JSON tool response (counts / data card)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1879", "end": "2026"},
+      "artifact": "src/methodex_mcp.py (function methodex_status); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://methodex.fyi/about"],
+      "dpr": "dpr/D15_tool_methodex_status_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic aggregation; this is the tool this package's validator cross-checks counts against."}
+    },
+    {
+      "series_id": "T13",
+      "tool_name": "semantic_search",
+      "title": "Meaning-based (TF-IDF cosine) search over events and documents",
+      "description": "Semantic ranking over revision-event descriptions and document titles — finds methodology relevant by MEANING, not just substring. Dependency-free: a hand-built TF-IDF index with cosine scoring, no external model or API. Complements search_methodology (T05, exact keyword).",
+      "signature": {"query": "str", "limit": "int=10", "statistic_id": "optional"},
+      "source": {
+        "name": "Methodex public-domain corpus — events + documents (text fields)",
+        "url": "https://methodex.fyi/explore",
+        "retrieved": "2026-08-31",
+        "license": "US-Gov public domain (17 U.S.C. §105)"
+      },
+      "construction": {
+        "method": "served_query",
+        "method_detail": "Builds a TF-IDF index (standard tokenizer, hand stoplist, log-idf, length-normalized vectors) over shipped event descriptions + concept ids and document titles; scores queries by cosine similarity; lazily built once per process.",
+        "scripts": [],
+        "transformations": ["tokenize", "tfidf_index", "cosine_score", "provenance_attach", "limit"]
+      },
+      "units": "JSON tool response (scored results)",
+      "frequency": "live service; corpus snapshot in this repo",
+      "coverage": {"start": "1879", "end": "2026"},
+      "artifact": "src/methodex_mcp.py (function semantic_search); served at https://mcp.methodex.fyi",
+      "methodology_links": ["https://methodex.fyi/explore"],
+      "dpr": "dpr/D16_tool_semantic_search_dpr.md",
+      "quality": {"status": "verified", "notes": "Deterministic given the same corpus and query; no model weights, no API keys."}
+    }
+  ]
+}
