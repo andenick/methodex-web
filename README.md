@@ -99,3 +99,9 @@ METHODEX_PUBLIC_ONLY=1 python src/methodex_mcp.py demo
 ## License
 
 MIT (provisional — final license pending decision **E-3**). See `LICENSE`.
+
+## Anu replication package
+
+The [`anu/`](anu/) directory contains a complete data-replication package:
+`series_registry.json` (the canonical data contract), fetch/process/validate scripts,
+and Data Provenance Records. See [`anu/README.md`](anu/README.md) to reproduce the data.
