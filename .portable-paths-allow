@@ -1,0 +1,214 @@
+# Recorded exemptions (Portable Paths Standard). Each entry is narrow: one file, one class.
+# Every match is a public name: the owner's name and personal-site link (allowed by the author-identity
+# policy), the ecosystem brand, sibling public sites, or the shared site kit's own file names. The two
+# campaign-state data files are shipped data and are exempt by path because they are not edited by hand.
+
+[[allow]]
+path = "LICENSE"
+class = "private-name"
+reason = "Owner's name in the copyright line (author-identity policy) and the public hub brand."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "README.md"
+class = "private-name"
+reason = "Public ecosystem brand named in the vendored-kit note."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "Technical/campaign/state/measures.json"
+class = "private-name"
+reason = "Shipped corpus data file, not edited by hand. The one match is an unrelated author name in a document title."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "Technical/campaign/state/methodology_documents.json"
+class = "private-name"
+reason = "Shipped corpus data file (read by the running site), not edited by hand. Matches are in document titles and free-text store fields; regenerate the file at source to change them."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/chrome.py"
+class = "private-name"
+reason = "Public ecosystem brand in a docstring."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/main.py"
+class = "private-name"
+reason = "Public ecosystem brand in code comments."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/services/methodex_service.py"
+class = "private-name"
+reason = "Public ecosystem brand in a code comment."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/VENDORED_FROM.txt"
+class = "private-name"
+reason = "Public shared site-kit name in the vendoring record."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/arc?num-chrome.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/arc?num.css"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark-chart.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark-code.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark-downloads.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark-gallery.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark-plotly.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark-table.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark-track.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark-triad.js"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ark_plotly_template.py"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/favicon.svg"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/themes/methodex.css"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/_shared/ecosystem.json"
+class = "private-name"
+reason = "Public sibling-site entries, ecosystem brand and the owner's personal-site link in the shared ecosystem manifest."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/css/style.css"
+class = "private-name"
+reason = "Public ecosystem brand in CSS comments and class names."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/static/llms.txt"
+class = "private-name"
+reason = "Owner's name in the citation line (author-identity policy)."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/templates/_shared/action-footer.html"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer. Public sibling site names in comments."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/templates/_shared/footer.html"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer. Public sibling site names in comments."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/templates/_shared/header.html"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer. Public sibling site names in comments."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/templates/_shared/triad.html"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names, plus the owner's name and personal-site link in the footer. Public sibling site names in comments."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/templates/base.html"
+class = "private-name"
+reason = "Public ecosystem brand and shared site-kit file names."
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "webapp/app/templates/home.html"
+class = "private-name"
+reason = "Public ecosystem brand in a code comment."
+owner = "repository-maintainer"
+review_by = 2027-06-30

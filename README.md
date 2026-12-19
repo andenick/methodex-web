@@ -8,6 +8,19 @@ both a **public website** and an **MCP server** ("Context7 for economic
 methodology") that serves the documented lineage of how official economic
 statistics are constructed and revised.
 
+## Setup
+
+Run everything from the folder you cloned.
+
+1. Install the dependencies: `pip install -r webapp/requirements.txt`
+2. Copy `.env.example` to `.env`. No value is required: the site reads its data from folders inside
+   the repository (`webapp/site_data` and `Technical/campaign/state`).
+3. Check the setup: `python scripts/check_setup.py` prints `OK` or `MISSING <name>: <how to fix>`
+   for each variable and exits 1 if a required one is missing.
+
+Paths are resolved relative to the code; `paths.py` is the one module for any root outside the
+repository.
+
 ## Public-domain-only posture
 
 This repository and both services serve **only the public-domain
@@ -41,7 +54,7 @@ Two services share one query layer:
   `webapp/site_data/downloads/methodex_public_data.zip`.
 - Shared chrome under `*/static/_shared/` is **vendored from the Arcanum Site
   Kit** (see `VENDORED_FROM.txt`), included so the site builds standalone.
-- Telemetry (Carson first-party analytics) is **optional** and not bundled; the
+- Telemetry (first-party analytics) is **optional** and not bundled; the
   app attaches it only if `carson-telemetry` is importable.
 
 ## The 13 MCP tools

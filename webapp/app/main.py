@@ -4,8 +4,8 @@ PUBLIC-ONLY: `app.config` is imported FIRST here, which sets
 METHODEX_PUBLIC_ONLY=1 before the methodex_mcp corpus loads. Every route serves
 ONLY the 957-doc public-domain layer.
 
-TELEMETRY: the Carson telemetry ASGI middleware (Layer-3 of the Carson Telemetry
-Standard) is attached with service="methodex" — it auto-emits one usage_events
+TELEMETRY: the first-party telemetry ASGI middleware (Layer-3 of the telemetry
+standard) is attached with service="methodex" — it auto-emits one usage_events
 row per request (surface="download" for /download/*, else "rest"), with a hashed
 client id, status, latency, and bytes. Privacy-first: no raw IP, no PII.
 
@@ -75,7 +75,7 @@ def _asset_ver(static_dir) -> str:
 
 
 def _attach_telemetry(app: FastAPI) -> None:
-    """Attach the Carson Layer-3 telemetry middleware (deploy gate). Non-fatal if
+    """Attach the Layer-3 telemetry middleware (deploy gate). Non-fatal if
     the package is absent in a dev environment — the site still runs, but a clear
     warning is logged so the deploy gate is never silently skipped."""
     try:

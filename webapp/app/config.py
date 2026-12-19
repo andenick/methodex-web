@@ -4,7 +4,7 @@ Resolves project paths and site constants. All paths are computed relative to
 this file so the app works regardless of where the venv lives.
 
 Path hierarchy:
-    webapp/app/config.py  ->  webapp/  ->  Methodex/  ->  Projects/  ->  Arcanum/
+    webapp/app/config.py  ->  webapp/  ->  Methodex/
 
 PUBLIC-ONLY GUARANTEE
 ---------------------
@@ -35,7 +35,6 @@ os.environ["METHODEX_PUBLIC_ONLY"] = "1"
 # webapp/app/config.py -> webapp/ -> Methodex/
 WEBAPP_ROOT: Path = Path(__file__).resolve().parent.parent
 PROJECT_ROOT: Path = WEBAPP_ROOT.parent              # …/Methodex/
-ARCANUM_ROOT: Path = PROJECT_ROOT.parent.parent      # …/Arcanum/  (Methodex -> Projects -> Arcanum)
 
 # ---------------------------------------------------------------------------
 # Project source directories (read-only; populated outside webapp)
@@ -70,7 +69,7 @@ SITE_HOST: str = os.environ.get("METHODEX_HOST", "methodex.fyi")
 # The public-domain layer carved by Technical/campaign/classify_license.py.
 PUBLIC_DOMAIN_LICENSE: str = "US-Gov public domain"
 
-# Carson telemetry service name (registry name in usage_events.service).
+# Telemetry service name (registry name in usage_events.service).
 TELEMETRY_SERVICE: str = "methodex"
 
 # Umami (Layer-2 web analytics) placeholders — filled in at deploy time.

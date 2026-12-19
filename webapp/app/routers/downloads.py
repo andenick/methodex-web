@@ -1,6 +1,6 @@
 """Download routes for the Methodex public website.
 
-All routes live under /download/* so the Carson telemetry middleware records
+All routes live under /download/* so the telemetry middleware records
 them as surface="download". Every payload is the PUBLIC-DOMAIN layer only.
 
 GET /download/statistics.csv

@@ -16,8 +16,7 @@
      The candidate CSS was applied by intercepting the arcanum.css request so it
      kept its cascade position (site-local theme.css/site.css still load after and
      still win) — appending it instead would have produced false regressions.
-     Findings, screenshots and the negative-control run:
-     <workspace>/Technical/reviews/kit_v14_regression_20260804/.
+     Findings, screenshots and the negative-control run are kept with the kit source.
      What the pass actually established, per change:
        (a) no-op where it lands — erwin's and myrdal's site-local blocks are
            byte-identical and load AFTER the kit, so they still win. Their local

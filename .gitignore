@@ -9,6 +9,7 @@ env/
 # Secrets / local config
 .env
 .env.*
+!.env.example
 *.local
 
 # Telemetry (optional first-party analytics; not bundled in this public repo)
@@ -31,3 +32,6 @@ Technical/campaign/state/campaign_state.json
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Local backup copies of vendored kit files
+*.bak-*

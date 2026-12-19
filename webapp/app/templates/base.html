@@ -28,7 +28,7 @@
   <script defer src="/static/js/app.js?v={{ asset_ver }}"></script>
 
   {# ------------------------------------------------------------------ #}
-  {# Umami web-analytics snippet (Layer 2 of the Carson Telemetry        #}
+  {# Umami web-analytics snippet (Layer 2 of the telemetry                #}
   {# Standard — cookieless, privacy-friendly). Disabled until the deploy #}
   {# fills in UMAMI_SRC + UMAMI_WEBSITE_ID (env METHODEX_UMAMI_SRC /      #}
   {# METHODEX_UMAMI_WEBSITE_ID). Placeholder is intentionally commented   #}
@@ -40,7 +40,7 @@
   <!-- UMAMI PLACEHOLDER (Layer-2 web analytics): set env METHODEX_UMAMI_SRC
        and METHODEX_UMAMI_WEBSITE_ID to enable. Example:
        <script defer src="https://umami.example/script.js"
-               data-website-id="00000000-0000-0000-0000-000000000000"></script> -->
+               data-website-id="<your-website-id>"></script> -->
   {% endif %}
 
   {% block head_extra %}{% endblock %}

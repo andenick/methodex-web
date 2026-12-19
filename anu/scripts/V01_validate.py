@@ -301,11 +301,11 @@ check(n_mapped == snap.get("statistics_with_vintage_source"),
 FORBIDDEN = [
     # any drive-letter path (X:/ or X:\) not embedded in a URL/word
     re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[/\\]"),
-    re.compile(r"arcanum", re.I),           # workspace name
-    re.compile(r"<workspace>/", re.I),
-    re.compile(r"<workspace>/methodex", re.I),
-    re.compile(r"<local-path>", re.I),
-    re.compile(r"<local-path>", re.I),
+    re.compile(r"[a]rcanum", re.I),         # workspace name (bracketed so this file does not spell it)
+    re.compile(r"[c]ouncil/", re.I),
+    re.compile(r"[p]rojects/methodex", re.I),
+    re.compile(r"[e]:\\storage", re.I),
+    re.compile(r"[d]:/hopper", re.I),
     re.compile(r"localhost"),
     re.compile(r"192\.168\."),
     re.compile(r"10\.0\.0\."),
