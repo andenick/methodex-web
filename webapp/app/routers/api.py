@@ -34,7 +34,8 @@ def coverage() -> JSONResponse:
     always match what the rest of the site renders. Returns:
       - top_statistics: the statistics with the most cited revision events
       - by_family:      cited revision events summed per statistic family
-      - n_total_events / n_statistics: headline totals
+      - n_total_events / n_statistics: browsable entities with event histories
+      - corpus: all public events and entities, including unregistered topics
     Nothing is invented — every count is len()/sum() over real public events.
     """
     stats = S.statistics_with_events()
@@ -51,10 +52,17 @@ def coverage() -> JSONResponse:
          "family": s["family"], "n_events": s["n_events"]}
         for s in top
     ]
+    status = S.status()
+    browsable = sum(s["n_events"] for s in stats)
     return JSONResponse({
         "top_statistics": top_statistics,
         "by_family": families,
-        "n_total_events": sum(s["n_events"] for s in stats),
+        "n_total_events": browsable,
+        "corpus": {
+            "events": status["events"],
+            "registered_statistics": status["statistic_entities"],
+            "events_without_registered_statistic": status["events"] - browsable,
+        },
         "n_statistics": len(stats),
     })
 

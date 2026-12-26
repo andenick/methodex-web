@@ -27,8 +27,8 @@ This repository and both services serve **only the public-domain
 US-federal-government layer** of the Methodex corpus:
 
 - **957 documents / 392 revision events / 80 statistics / 14 measures.**
-- Enforced two ways: (1) `METHODEX_PUBLIC_ONLY=1` is forced *at import time*
-  (`webapp/app/config.py`, `src/methodex_mcp.py`) so the in-memory stores are
+- Enforced two ways: (1) `METHODEX_PUBLIC_ONLY=1` is forced *at HTTP service import time*
+  (`webapp/app/config.py`, `src/methodex_mcp_http.py`) so the in-memory stores are
   physically filtered to `license == "US-Gov public domain"` before any tool or
   page can read them; and (2) the corpus state shipped in this repo
   (`Technical/campaign/state/*.json`) is **already pre-filtered to the
@@ -81,7 +81,7 @@ Every response carries provenance (governing-document md5 + page citation).
 
 - **Website** (methodex-web, `:8080`): `/` home, `/explore`, `/statistic/{id}`,
   `/methodology`, `/data`, `/docs`, `/code`, `/about`, plus a JSON API under
-  `/api/*`, downloads under `/downloads/*`, and `/static/llms.txt`.
+  `/api/*`, downloads under `/download/*`, and `/llms.txt`.
 - **MCP** (methodex-mcp, `:8000`): Streamable-HTTP at **`/mcp`**. No live API
   keys; public-domain US-Gov data only.
 
@@ -102,7 +102,7 @@ PYTHONPATH="webapp:src" METHODEX_PUBLIC_ONLY=1 \
   gunicorn app.main:app --chdir webapp -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8080
 
 # MCP server
-pip install -r webapp/requirements.txt "mcp>=1.9.0"
+pip install -r webapp/requirements.txt "mcp>=1.9.0,<2"
 PYTHONPATH="src" METHODEX_PUBLIC_ONLY=1 python src/methodex_mcp_http.py
 
 # CLI demo (no server)

@@ -18,7 +18,12 @@ methodex_mcp at import); no live API keys, public-domain US-Gov data only.
 import os
 import sys
 
-import methodex_mcp as mx  # import-time public-only filter + TOOLS live here
+# This transport is the public website's sibling, even when run outside Docker.
+os.environ["METHODEX_PUBLIC_ONLY"] = "1"
+import methodex_mcp as mx  # noqa: E402
+
+if not mx.PUBLIC_ONLY:
+    raise RuntimeError("Public MCP requires a freshly loaded public-only corpus.")
 
 
 def main() -> int:

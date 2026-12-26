@@ -11,6 +11,8 @@ Killer tool: get_methodology(statistic_id, as_of_date) — what governed the sta
 Every response carries provenance (governing doc md5 + page citation).
 """
 import csv, json, math, os, re, sys
+from calendar import monthrange
+from datetime import date
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Technical", "campaign", "state"))
 DOCS = os.path.join(ROOT, "methodology_documents.json")
@@ -152,10 +154,36 @@ def get_revision_history(statistic_id: str, from_year=None, to_year=None, verifi
             "to": ty if ty != 9999 else None, "n": len(out), "events": out}
 
 
+def _period_end(value, *, source=False):
+    """Use the last day supported by the recorded precision. Never invent a day of onset."""
+    text = str(value).strip()
+    try:
+        if re.fullmatch(r"[0-9]{4}", text):
+            return date(int(text), 12, 31)
+        if re.fullmatch(r"[0-9]{4}-[0-9]{2}", text):
+            y, m = map(int, text.split("-"))
+            return date(y, m, monthrange(y, m)[1])
+        if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", text):
+            return date.fromisoformat(text)
+        if source and re.fullmatch(r"[0-9]{4}/[0-9]{4}", text):
+            return date(max(map(int, text.split("/"))), 12, 31)
+        if source and re.fullmatch(r"[0-9]{3}0s", text):
+            return date(int(text[:4]) + 9, 12, 31)
+    except ValueError:
+        pass
+    if source:
+        return None
+    raise ValueError("Expected a calendar date in YYYY, YYYY-MM or YYYY-MM-DD format")
+
+
+_PERIOD_NOTE = ("Periods end on their last calendar day. An event is counted only when "
+                "its entire recorded period fits the requested window. Undated events are omitted.")
+
+
 def get_methodology(statistic_id: str, as_of_date):
     """THE killer tool: what methodology governed `statistic_id` as of `as_of_date`?
     Returns the governing handbook/manual in force then + all revision events up to that date."""
-    yr = _year(as_of_date)
+    cutoff = _period_end(as_of_date)
     stat = next((s for s in STATSL if s["statistic_id"] == statistic_id), None)
     # governing documents: manuals/handbooks for this statistic published on/before the date
     govs = []
@@ -164,15 +192,18 @@ def get_methodology(statistic_id: str, as_of_date):
             continue
         if d["doc_type"] not in ("manual", "handbook"):
             continue
-        py = _year(d.get("publication_date"))
-        if py and yr and py <= yr:
+        py = _period_end(d.get("publication_date"), source=True)
+        if py and py <= cutoff:
             govs.append((py, d))
     govs.sort(key=lambda x: x[0], reverse=True)
     governing = [_doc_view(d) for _, d in govs[:3]]
-    prior = get_revision_history(statistic_id, None, yr)["events"]
+    prior = [e for e in get_revision_history(statistic_id)["events"]
+             if (end := _period_end(e["effective_date"], source=True)) and end <= cutoff]
+    prior.sort(key=lambda e: _period_end(e["effective_date"], source=True))
     return {
         "statistic_id": statistic_id,
         "as_of_date": as_of_date,
+        "date_policy": _PERIOD_NOTE,
         "name": stat["name"] if stat else statistic_id,
         "data_vintage_source": stat.get("data_vintage_source") if stat else None,
         "governing_documents_in_force": governing,
@@ -185,15 +216,26 @@ def get_methodology(statistic_id: str, as_of_date):
 def diff_methodology(statistic_id: str, date_a, date_b, verified_only: bool = False):
     """What changed in methodology between two dates (events with date_a < effective <= date_b).
     Set verified_only=True to count only adversarially-verified changes."""
-    ya, yb = _year(date_a), _year(date_b)
-    lo, hi = sorted([ya or -9999, yb or 9999])
-    changes = [_event_view(e) for e in EVENTSL
-               if e["statistic_id"] == statistic_id and (_year(e["effective_date"]) or -1) > lo
-               and (_year(e["effective_date"]) or 99999) <= hi
-               and (not verified_only or _is_verified(e))]
-    changes.sort(key=lambda e: e["effective_year"] or 9999)
+    lo, hi = sorted((_period_end(date_a), _period_end(date_b)))
+    changes = []
+    for e in EVENTSL:
+        if e["statistic_id"] != statistic_id or (verified_only and not _is_verified(e)):
+            continue
+        text = str(e["effective_date"]).strip()
+        end = _period_end(text, source=True)
+        if not end or end > hi or end <= lo:
+            continue
+        if len(text) == 10:
+            start = end
+        elif len(text) == 7:
+            start = end.replace(day=1)
+        else:
+            start = date(int(text[:4]), 1, 1)
+        if start > lo:
+            changes.append(_event_view(e))
+    changes.sort(key=lambda e: _period_end(e["effective_date"], source=True))
     return {"statistic_id": statistic_id, "from": date_a, "to": date_b,
-            "n_changes": len(changes), "changes": changes}
+            "date_policy": _PERIOD_NOTE, "n_changes": len(changes), "changes": changes}
 
 
 def search_methodology(query: str, statistic_id=None, limit=15):
